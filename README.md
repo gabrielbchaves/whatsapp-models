@@ -126,11 +126,13 @@ from pydantic import TypeAdapter
 from whatsapp_models import OutgoingMessage
 
 adapter = TypeAdapter(OutgoingMessage)
-msg = adapter.validate_python({
-    "to": "+5511999999999",
-    "type": "text",
-    "text": {"body": "Olá!"},
-})
+msg = adapter.validate_python(
+    {
+        "to": "+5511999999999",
+        "type": "text",
+        "text": {"body": "Olá!"},
+    }
+)
 # msg é uma instância de TextMessage
 ```
 
@@ -171,7 +173,7 @@ request = CreateTemplateRequest(
 ```python
 from whatsapp_models import WebhookNotification
 
-payload = { ... }  # dict recebido no endpoint
+payload = {...}  # dict recebido no endpoint
 notification = WebhookNotification.model_validate(payload)
 
 for entry in notification.entry:

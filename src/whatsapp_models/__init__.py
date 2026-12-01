@@ -29,7 +29,14 @@ from whatsapp_models.message_templates.enums import (
     TemplateCategory,
     TemplateStatus,
 )
-from whatsapp_models.message_templates.template import CreateTemplateRequest, TemplateResponse
+from whatsapp_models.message_templates.template import (
+    CreateTemplateRequest,
+    MessageTemplate,
+    TemplateCursors,
+    TemplateList,
+    TemplatePaging,
+    TemplateResponse,
+)
 from whatsapp_models.messages.base import MessageBase, MessageContext, MessagingProduct, RecipientType
 from whatsapp_models.messages.contacts import (
     Address,
@@ -316,6 +323,7 @@ __all__ = [
     "MessageContext",
     "MessageStatus",
     "MessageStatusUpdate",
+    "MessageTemplate",
     "MessageType",
     "MessagesChange",
     "MessagingProduct",
@@ -356,11 +364,14 @@ __all__ = [
     "TemplateComponent",
     "TemplateComponentsChange",
     "TemplateComponentsUpdateValue",
+    "TemplateCursors",
     "TemplateDisableInfo",
     "TemplateLanguage",
+    "TemplateList",
     "TemplateMessage",
     "TemplateObject",
     "TemplateOtherInfo",
+    "TemplatePaging",
     "TemplateParameter",
     "TemplateQualityChange",
     "TemplateQualityScore",

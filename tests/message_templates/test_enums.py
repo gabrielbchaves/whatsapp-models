@@ -24,6 +24,10 @@ class TestTemplateStatus:
         """TemplateStatus has at least APPROVED, PENDING and REJECTED."""
         assert {"APPROVED", "PENDING", "REJECTED"}.issubset({s.value for s in TemplateStatus})
 
+    def test_listing_statuses_present(self) -> None:
+        """TemplateStatus has the statuses the template listing returns besides the review ones."""
+        assert {"PENDING_DELETION", "DELETED", "ARCHIVED", "LIMIT_EXCEEDED"}.issubset({s.value for s in TemplateStatus})
+
     def test_is_str(self) -> None:
         """TemplateStatus members are plain strings."""
         assert TemplateStatus.APPROVED == "APPROVED"

@@ -23,6 +23,10 @@ class TemplateStatus(StrEnum):
     PAUSED = "PAUSED"
     DISABLED = "DISABLED"
     IN_APPEAL = "IN_APPEAL"
+    PENDING_DELETION = "PENDING_DELETION"
+    DELETED = "DELETED"
+    ARCHIVED = "ARCHIVED"
+    LIMIT_EXCEEDED = "LIMIT_EXCEEDED"
 
 
 class TemplateQualityScore(StrEnum):
