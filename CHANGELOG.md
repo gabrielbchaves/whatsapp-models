@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.3.0
+
+### Added
+
+- `MessageTemplate`: a WABA's template as the Graph API lists it (`id`, `name`, `language`, `status`, `category`, `components`)
+- `TemplateList`, `TemplatePaging` and `TemplateCursors`: a page of the template listing (`GET /{waba_id}/message_templates`) with its cursors
+- `TemplateStatus` values `PENDING_DELETION`, `DELETED`, `ARCHIVED` and `LIMIT_EXCEEDED`, which the listing also returns
+
+### Changed
+
+- Refresh locked dependencies in `uv.lock` (pydantic 2.14, mypy 2.4, ruff 0.17, pytest 9.2) and the ruff pre-commit hook; ruff 0.17 also formats the code blocks in `README.md`
+- Ignore ruff `CPY001`: the license lives in `LICENSE`, not in a header on every file
+
 ## v0.2.8
 
 ### Fixed

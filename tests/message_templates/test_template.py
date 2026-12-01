@@ -1,10 +1,16 @@
-"""Tests for CreateTemplateRequest and TemplateResponse models."""
+"""Tests for the template creation, response and listing models."""
 
 import pytest
 from pydantic import ValidationError
 
+from whatsapp_models.message_templates.components import BodyComponent, ButtonsComponent, HeaderComponent
 from whatsapp_models.message_templates.enums import TemplateCategory, TemplateStatus
-from whatsapp_models.message_templates.template import CreateTemplateRequest, TemplateResponse
+from whatsapp_models.message_templates.template import (
+    CreateTemplateRequest,
+    MessageTemplate,
+    TemplateList,
+    TemplateResponse,
+)
 
 
 class TestCreateTemplateRequest:
@@ -72,3 +78,58 @@ class TestTemplateResponse:
         """TemplateResponse serializes status as plain string."""
         resp = TemplateResponse(id="x", status=TemplateStatus.APPROVED, category=TemplateCategory.UTILITY)
         assert resp.model_dump()["status"] == "APPROVED"
+
+
+class TestTemplateList:
+    def test_parses_a_listing_page(self) -> None:
+        """TemplateList parses a Graph API listing page with typed components and cursors."""
+        page = TemplateList.model_validate(
+            {
+                "data": [
+                    {
+                        "id": "101",
+                        "name": "retomar_conversa",
+                        "language": "pt_BR",
+                        "status": "APPROVED",
+                        "category": "UTILITY",
+                        "parameter_format": "POSITIONAL",
+                        "components": [
+                            {"type": "HEADER", "format": "TEXT", "text": "Olá"},
+                            {"type": "BODY", "text": "Oi {{1}}, {{2}}", "example": {"body_text": [["Ana", "x"]]}},
+                            {"type": "BUTTONS", "buttons": [{"type": "QUICK_REPLY", "text": "Sim"}]},
+                        ],
+                    },
+                    {
+                        "id": "102",
+                        "name": "oferta",
+                        "language": "pt_BR",
+                        "status": "PENDING_DELETION",
+                        "category": "MARKETING",
+                    },
+                ],
+                "paging": {"cursors": {"before": "abc", "after": "def"}, "next": "https://graph.example.test/next"},
+            }
+        )
+
+        template = page.data[0]
+        assert isinstance(template, MessageTemplate)
+        assert [type(c) for c in template.components] == [HeaderComponent, BodyComponent, ButtonsComponent]
+        assert page.data[1].status == TemplateStatus.PENDING_DELETION
+        assert page.data[1].components == []
+        assert page.paging is not None
+        assert page.paging.cursors.after == "def"
+        assert page.paging.previous is None
+
+    def test_empty_listing_has_no_paging(self) -> None:
+        """TemplateList accepts an empty listing, which the Graph API returns without paging."""
+        page = TemplateList.model_validate({"data": []})
+
+        assert page.data == []
+        assert page.paging is None
+
+    def test_template_requires_name(self) -> None:
+        """MessageTemplate raises ValidationError when name is missing."""
+        with pytest.raises(ValidationError):
+            MessageTemplate.model_validate(
+                {"id": "1", "language": "pt_BR", "status": "APPROVED", "category": "UTILITY"}
+            )

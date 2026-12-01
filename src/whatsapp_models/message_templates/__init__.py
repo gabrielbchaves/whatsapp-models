@@ -29,7 +29,14 @@ from whatsapp_models.message_templates.send import (
     TemplateLanguage,
     TextParameter,
 )
-from whatsapp_models.message_templates.template import CreateTemplateRequest, TemplateResponse
+from whatsapp_models.message_templates.template import (
+    CreateTemplateRequest,
+    MessageTemplate,
+    TemplateCursors,
+    TemplateList,
+    TemplatePaging,
+    TemplateResponse,
+)
 
 __all__ = [
     "BodyComponent",
@@ -48,12 +55,16 @@ __all__ = [
     "FooterComponent",
     "HeaderComponent",
     "HeaderFormat",
+    "MessageTemplate",
     "OtpButton",
     "PhoneNumberButton",
     "QuickReplyButton",
     "TemplateCategory",
     "TemplateComponent",
+    "TemplateCursors",
     "TemplateLanguage",
+    "TemplateList",
+    "TemplatePaging",
     "TemplateQualityScore",
     "TemplateResponse",
     "TemplateStatus",
