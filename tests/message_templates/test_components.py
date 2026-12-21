@@ -8,6 +8,9 @@ from whatsapp_models.message_templates.components import (
     ButtonsComponent,
     FooterComponent,
     HeaderComponent,
+    OffsiteCardPayPaymentSetting,
+    PaymentRequestButton,
+    PixPaymentSetting,
     QuickReplyButton,
     TemplateComponent,
     UrlButton,
@@ -96,6 +99,59 @@ class TestButtonsComponent:
         )
         assert isinstance(comp.buttons[0], UrlButton)
         assert comp.buttons[0].url == "https://example.com/{{1}}"
+
+    def test_payment_request_pix_button(self) -> None:
+        """ButtonsComponent accepts PAYMENT_REQUEST buttons with a dynamic Pix code."""
+        comp = ButtonsComponent.model_validate(
+            {
+                "buttons": [
+                    {
+                        "type": "PAYMENT_REQUEST",
+                        "text": "Copy Pix code",
+                        "payment_setting": {
+                            "type": "pix_dynamic_code",
+                            "pix_dynamic_code": {"code": "00020101021226700014br.gov.bcb.pix"},
+                        },
+                    }
+                ]
+            }
+        )
+        button = comp.buttons[0]
+        assert isinstance(button, PaymentRequestButton)
+        assert isinstance(button.payment_setting, PixPaymentSetting)
+        assert button.payment_setting.pix_dynamic_code.code == "00020101021226700014br.gov.bcb.pix"
+
+    def test_payment_request_offsite_card_button(self) -> None:
+        """PAYMENT_REQUEST buttons for offsite card payment carry no method details."""
+        comp = ButtonsComponent.model_validate(
+            {
+                "buttons": [
+                    {
+                        "type": "PAYMENT_REQUEST",
+                        "text": "Review payment",
+                        "payment_setting": {"type": "offsite_card_pay"},
+                    }
+                ]
+            }
+        )
+        button = comp.buttons[0]
+        assert isinstance(button, PaymentRequestButton)
+        assert isinstance(button.payment_setting, OffsiteCardPayPaymentSetting)
+
+    def test_payment_request_requires_method_details(self) -> None:
+        """PAYMENT_REQUEST buttons raise ValidationError when the method details are missing."""
+        with pytest.raises(ValidationError):
+            ButtonsComponent.model_validate(
+                {
+                    "buttons": [
+                        {
+                            "type": "PAYMENT_REQUEST",
+                            "text": "Copy Pix code",
+                            "payment_setting": {"type": "pix_dynamic_code"},
+                        }
+                    ]
+                }
+            )
 
     def test_mixed_buttons(self) -> None:
         """ButtonsComponent accepts a mix of button types."""

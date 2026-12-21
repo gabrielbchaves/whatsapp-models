@@ -8,7 +8,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from whatsapp_models.message_templates.enums import ButtonType, ComponentType, HeaderFormat
+from whatsapp_models.message_templates.enums import ButtonType, ComponentType, HeaderFormat, PaymentSettingType
 
 
 class HeaderComponent(BaseModel):
@@ -138,8 +138,109 @@ class OtpButton(BaseModel):
     ] = None
 
 
+class PixDynamicCode(BaseModel):
+    """Dynamic Pix code copied by a PAYMENT_REQUEST button."""
+
+    model_config = ConfigDict(validate_by_name=True, validate_by_alias=True)
+
+    code: Annotated[str, Field(description="Dynamic Pix code (copia e cola).")]
+    flow_type: Annotated[
+        str | None,
+        Field(description="Pix flow: APPSWITCH or COPYPASTE. Meta defaults to COPYPASTE."),
+    ] = None
+
+
+class PaymentLink(BaseModel):
+    """Payment link opened by a PAYMENT_REQUEST button."""
+
+    model_config = ConfigDict(validate_by_name=True, validate_by_alias=True)
+
+    uri: Annotated[str, Field(description="URL of the payment page.")]
+
+
+class Boleto(BaseModel):
+    """Boleto copied by a PAYMENT_REQUEST button."""
+
+    model_config = ConfigDict(validate_by_name=True, validate_by_alias=True)
+
+    digitable_line: Annotated[str, Field(description="Boleto digitable line.")]
+
+
+class PixPaymentSetting(BaseModel):
+    """Payment setting for a dynamic Pix code."""
+
+    model_config = ConfigDict(validate_by_name=True, validate_by_alias=True)
+
+    type: Annotated[
+        Literal[PaymentSettingType.PIX_DYNAMIC_CODE],
+        Field(description="Payment method discriminator."),
+    ] = PaymentSettingType.PIX_DYNAMIC_CODE
+    pix_dynamic_code: Annotated[PixDynamicCode, Field(description="Pix details.")]
+
+
+class PaymentLinkPaymentSetting(BaseModel):
+    """Payment setting for a payment link."""
+
+    model_config = ConfigDict(validate_by_name=True, validate_by_alias=True)
+
+    type: Annotated[
+        Literal[PaymentSettingType.PAYMENT_LINK],
+        Field(description="Payment method discriminator."),
+    ] = PaymentSettingType.PAYMENT_LINK
+    payment_link: Annotated[PaymentLink, Field(description="Link details.")]
+
+
+class BoletoPaymentSetting(BaseModel):
+    """Payment setting for a boleto."""
+
+    model_config = ConfigDict(validate_by_name=True, validate_by_alias=True)
+
+    type: Annotated[
+        Literal[PaymentSettingType.BOLETO],
+        Field(description="Payment method discriminator."),
+    ] = PaymentSettingType.BOLETO
+    boleto: Annotated[Boleto, Field(description="Boleto details.")]
+
+
+class OffsiteCardPayPaymentSetting(BaseModel):
+    """Payment setting for an offsite card payment. Card details are only sent with the message."""
+
+    model_config = ConfigDict(validate_by_name=True, validate_by_alias=True)
+
+    type: Annotated[
+        Literal[PaymentSettingType.OFFSITE_CARD_PAY],
+        Field(description="Payment method discriminator."),
+    ] = PaymentSettingType.OFFSITE_CARD_PAY
+
+
+PaymentSetting = Annotated[
+    PixPaymentSetting | PaymentLinkPaymentSetting | BoletoPaymentSetting | OffsiteCardPayPaymentSetting,
+    Field(discriminator="type"),
+]
+"""Discriminated union of the payment settings of a PAYMENT_REQUEST button."""
+
+
+class PaymentRequestButton(BaseModel):
+    """A PAYMENT_REQUEST button that lets the user pay via Pix, boleto, link or card (Brazil only).
+
+    doc: https://developers.facebook.com/documentation/business-messaging/whatsapp/payments/payments-br/payment-request-cta
+    """
+
+    model_config = ConfigDict(validate_by_name=True, validate_by_alias=True)
+
+    type: Annotated[
+        Literal[ButtonType.PAYMENT_REQUEST],
+        Field(description="Button type discriminator."),
+    ] = ButtonType.PAYMENT_REQUEST
+    text: Annotated[
+        str,
+        Field(description="Button label, fixed by Meta per payment method (e.g. 'Copy Pix code')."),
+    ]
+    payment_setting: Annotated[PaymentSetting, Field(description="Payment method and its details.")]
+
+
 Button = Annotated[
-    QuickReplyButton | UrlButton | PhoneNumberButton | OtpButton,
+    QuickReplyButton | UrlButton | PhoneNumberButton | OtpButton | PaymentRequestButton,
     Field(discriminator="type"),
 ]
 """Discriminated union of all button types within a BUTTONS component."""

@@ -74,3 +74,16 @@ class ButtonType(StrEnum):
     CATALOG = "CATALOG"
     MPM = "MPM"
     VOICE_CALL = "VOICE_CALL"
+    PAYMENT_REQUEST = "PAYMENT_REQUEST"
+
+
+class PaymentSettingType(StrEnum):
+    """Payment method of a PAYMENT_REQUEST button.
+
+    doc: https://developers.facebook.com/documentation/business-messaging/whatsapp/payments/payments-br/payment-request-cta
+    """
+
+    PIX_DYNAMIC_CODE = "pix_dynamic_code"
+    PAYMENT_LINK = "payment_link"
+    BOLETO = "boleto"
+    OFFSITE_CARD_PAY = "offsite_card_pay"
