@@ -5,6 +5,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from whatsapp_models.message_templates.components import (
     BodyComponent,
+    BoletoPaymentSetting,
     ButtonsComponent,
     FooterComponent,
     HeaderComponent,
@@ -137,6 +138,28 @@ class TestButtonsComponent:
         button = comp.buttons[0]
         assert isinstance(button, PaymentRequestButton)
         assert isinstance(button.payment_setting, OffsiteCardPayPaymentSetting)
+
+    @pytest.mark.parametrize("kind", ["BOLETO", "boleto"])
+    def test_payment_request_accepts_method_in_any_case(self, kind: str) -> None:
+        """PAYMENT_REQUEST buttons accept the payment method in upper case, as the template listing returns it."""
+        comp = ButtonsComponent.model_validate(
+            {
+                "buttons": [
+                    {
+                        "type": "PAYMENT_REQUEST",
+                        "text": "Copy Boleto code",
+                        "payment_setting": {
+                            "type": kind,
+                            "boleto": {"digitable_line": "03399026944140000002628346101018898510000008848"},
+                        },
+                    }
+                ]
+            }
+        )
+        button = comp.buttons[0]
+        assert isinstance(button, PaymentRequestButton)
+        assert isinstance(button.payment_setting, BoletoPaymentSetting)
+        assert button.model_dump(mode="json")["payment_setting"]["type"] == "boleto"
 
     def test_payment_request_requires_method_details(self) -> None:
         """PAYMENT_REQUEST buttons raise ValidationError when the method details are missing."""

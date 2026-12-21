@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.4.1
+
+### Fixed
+
+- `PaymentSetting` accepts the payment method in upper case (`PIX_DYNAMIC_CODE`, `BOLETO`), as the template listing returns it; it is still serialized in lower case, as template creation takes it
+
 ## v0.4.0
 
 ### Added

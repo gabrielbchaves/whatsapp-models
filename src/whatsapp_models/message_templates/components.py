@@ -6,7 +6,7 @@ doc: https://developers.facebook.com/documentation/business-messaging/whatsapp/t
 from collections.abc import Sequence
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Discriminator, Field, Tag, field_validator
 
 from whatsapp_models.message_templates.enums import ButtonType, ComponentType, HeaderFormat, PaymentSettingType
 
@@ -166,10 +166,24 @@ class Boleto(BaseModel):
     digitable_line: Annotated[str, Field(description="Boleto digitable line.")]
 
 
-class PixPaymentSetting(BaseModel):
-    """Payment setting for a dynamic Pix code."""
+class _PaymentSettingBase(BaseModel):
+    """Common base of the payment settings: accepts the payment method in any case."""
 
     model_config = ConfigDict(validate_by_name=True, validate_by_alias=True)
+
+    @field_validator("type", mode="before", check_fields=False)
+    @classmethod
+    def _lowercase_type(cls, value: Any) -> Any:
+        return value.lower() if isinstance(value, str) else value
+
+
+def _payment_setting_type(value: Any) -> str | None:
+    kind = value.get("type") if isinstance(value, dict) else getattr(value, "type", None)
+    return kind.lower() if isinstance(kind, str) else None
+
+
+class PixPaymentSetting(_PaymentSettingBase):
+    """Payment setting for a dynamic Pix code."""
 
     type: Annotated[
         Literal[PaymentSettingType.PIX_DYNAMIC_CODE],
@@ -178,10 +192,8 @@ class PixPaymentSetting(BaseModel):
     pix_dynamic_code: Annotated[PixDynamicCode, Field(description="Pix details.")]
 
 
-class PaymentLinkPaymentSetting(BaseModel):
+class PaymentLinkPaymentSetting(_PaymentSettingBase):
     """Payment setting for a payment link."""
-
-    model_config = ConfigDict(validate_by_name=True, validate_by_alias=True)
 
     type: Annotated[
         Literal[PaymentSettingType.PAYMENT_LINK],
@@ -190,10 +202,8 @@ class PaymentLinkPaymentSetting(BaseModel):
     payment_link: Annotated[PaymentLink, Field(description="Link details.")]
 
 
-class BoletoPaymentSetting(BaseModel):
+class BoletoPaymentSetting(_PaymentSettingBase):
     """Payment setting for a boleto."""
-
-    model_config = ConfigDict(validate_by_name=True, validate_by_alias=True)
 
     type: Annotated[
         Literal[PaymentSettingType.BOLETO],
@@ -202,10 +212,8 @@ class BoletoPaymentSetting(BaseModel):
     boleto: Annotated[Boleto, Field(description="Boleto details.")]
 
 
-class OffsiteCardPayPaymentSetting(BaseModel):
+class OffsiteCardPayPaymentSetting(_PaymentSettingBase):
     """Payment setting for an offsite card payment. Card details are only sent with the message."""
-
-    model_config = ConfigDict(validate_by_name=True, validate_by_alias=True)
 
     type: Annotated[
         Literal[PaymentSettingType.OFFSITE_CARD_PAY],
@@ -214,10 +222,17 @@ class OffsiteCardPayPaymentSetting(BaseModel):
 
 
 PaymentSetting = Annotated[
-    PixPaymentSetting | PaymentLinkPaymentSetting | BoletoPaymentSetting | OffsiteCardPayPaymentSetting,
-    Field(discriminator="type"),
+    Annotated[PixPaymentSetting, Tag(PaymentSettingType.PIX_DYNAMIC_CODE)]
+    | Annotated[PaymentLinkPaymentSetting, Tag(PaymentSettingType.PAYMENT_LINK)]
+    | Annotated[BoletoPaymentSetting, Tag(PaymentSettingType.BOLETO)]
+    | Annotated[OffsiteCardPayPaymentSetting, Tag(PaymentSettingType.OFFSITE_CARD_PAY)],
+    Discriminator(_payment_setting_type),
 ]
-"""Discriminated union of the payment settings of a PAYMENT_REQUEST button."""
+"""Discriminated union of the payment settings of a PAYMENT_REQUEST button.
+
+The template listing returns the payment method in upper case (PIX_DYNAMIC_CODE), template creation takes it in
+lower case (pix_dynamic_code): both are accepted, and it is serialized in lower case.
+"""
 
 
 class PaymentRequestButton(BaseModel):
