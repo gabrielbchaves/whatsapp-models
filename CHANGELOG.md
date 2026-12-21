@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.4.0
+
+### Added
+
+- `PaymentRequestButton`: the `PAYMENT_REQUEST` template button (Pix, boleto, payment link and card payment in Brazil)
+- `PaymentSetting`: discriminated union of the button's payment settings (`PixPaymentSetting`, `PaymentLinkPaymentSetting`, `BoletoPaymentSetting`, `OffsiteCardPayPaymentSetting`), with `PixDynamicCode`, `PaymentLink` and `Boleto`
+- `ButtonType.PAYMENT_REQUEST` and the `PaymentSettingType` enum
+
 ## v0.3.0
 
 ### Added

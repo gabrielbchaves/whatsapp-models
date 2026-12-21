@@ -35,8 +35,8 @@ class TestTemplateStatus:
 
 class TestButtonType:
     def test_all_button_types_present(self) -> None:
-        """ButtonType has QUICK_REPLY, URL, PHONE_NUMBER, OTP, FLOW, CATALOG and MPM."""
-        expected = {"QUICK_REPLY", "URL", "PHONE_NUMBER", "OTP", "FLOW", "CATALOG", "MPM"}
+        """ButtonType has QUICK_REPLY, URL, PHONE_NUMBER, OTP, FLOW, CATALOG, MPM and PAYMENT_REQUEST."""
+        expected = {"QUICK_REPLY", "URL", "PHONE_NUMBER", "OTP", "FLOW", "CATALOG", "MPM", "PAYMENT_REQUEST"}
         assert expected.issubset({b.value for b in ButtonType})
 
     def test_is_str(self) -> None:
